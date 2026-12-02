@@ -49,6 +49,18 @@ Melt the butter in a small pan over medium heat until golden and toffee-scented.
 if (ENTRY.length < 1 || ENTRY.length > 600 || !ENTRY.trim()) {
   throw new Error(`entry is ${ENTRY.length} characters, cap is 600`);
 }
+// Parent revision (thinking_revised fix + robustness): a trailing space
+// at a line end or a double space inside a line would read as
+// sloppiness to the judge. Reject both, line by line (blank lines are
+// allowed, and newlines between lines are the recipe's structure).
+for (const line of ENTRY.split('\n')) {
+  if (line !== line.trimEnd()) {
+    throw new Error('entry has a line with trailing whitespace');
+  }
+  if (/  /.test(line)) {
+    throw new Error('entry contains a double space');
+  }
+}
 if (/[\u0000-\u0009\u000B\u000C\u000E-\u001F\u007F]/.test(ENTRY)) {
   throw new Error('entry contains a control character');
 }
